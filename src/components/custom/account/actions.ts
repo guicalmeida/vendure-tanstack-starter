@@ -1,4 +1,3 @@
-
 import { createServerFn } from "@tanstack/react-start";
 import { updateSession } from "@/lib/session";
 import { isVendureError } from "@/lib/type-guards";
@@ -59,7 +58,6 @@ export const signIn = createServerFn({ method: "POST" })
       if (res.__typename === "CurrentUser") {
         const customer = await getActiveCustomer();
         if (customer) {
-
           await updateSession({
             data: {
               isAuthenticated: true,

@@ -45,6 +45,14 @@ function SignInComponent() {
         </CardContent>
         <CardFooter className="flex flex-col gap-2">
           <p className="text-center text-sm text-neutral-500">
+            <Link
+              to="/forgot-password"
+              className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+            >
+              Forgot password?
+            </Link>
+          </p>
+          <p className="text-center text-sm text-neutral-500">
             Don't have an account?{" "}
             <Link
               to="/register"

@@ -50,6 +50,16 @@ import { getFacetsQuery } from "./queries/facets";
 import { getMenuQuery } from "./queries/menu";
 import { getProductQuery, getProductsQuery } from "./queries/product";
 
+import {
+  createCustomerAddressMutation,
+  updateCustomerAddressMutation,
+  deleteCustomerAddressMutation,
+} from "./mutations/address";
+import {
+  requestPasswordResetMutation,
+  resetPasswordMutation,
+} from "./mutations/customer";
+
 // Types for checkout operations
 export type CreateAddressInput = {
   fullName?: string | null;
@@ -60,6 +70,21 @@ export type CreateAddressInput = {
   province?: string | null;
   postalCode?: string | null;
   countryCode: string;
+  phoneNumber?: string | null;
+  defaultShippingAddress?: boolean | null;
+  defaultBillingAddress?: boolean | null;
+};
+
+export type UpdateAddressInput = {
+  id: string;
+  fullName?: string | null;
+  company?: string | null;
+  streetLine1?: string | null;
+  streetLine2?: string | null;
+  city?: string | null;
+  province?: string | null;
+  postalCode?: string | null;
+  countryCode?: string | null;
   phoneNumber?: string | null;
   defaultShippingAddress?: boolean | null;
   defaultBillingAddress?: boolean | null;
@@ -101,12 +126,20 @@ export async function vendureFetch<
 }): Promise<{ status: number; body: T; headers: Headers }> {
   try {
     const endpoint = getEndpoint();
+    const session = await useAppSession();
+    const { vendureToken, currencyCode, languageCode } = session.data;
+
+    const authHeaders: HeadersInit = {
+      "Content-Type": "application/json",
+      ...(vendureToken && { Authorization: `Bearer ${vendureToken}` }),
+      ...(currencyCode && { "vendure-currency-code": currencyCode }),
+      ...(languageCode && { "vendure-language-code": languageCode }),
+      ...headers,
+    };
+
     const result = await fetch(endpoint, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...headers,
-      },
+      headers: authHeaders,
       body: JSON.stringify({
         ...(query && {
           query: typeof query === "string" ? query : print(query),
@@ -643,7 +676,6 @@ export async function getPage(_slug: string) {
   return undefined;
 }
 
-
 export const registerCustomerAccount = createServerFn({ method: "POST" })
   .inputValidator(
     (params: VariablesOf<typeof registerCustomerAccountMutation>["input"]) =>
@@ -678,4 +710,105 @@ export const verifyCustomerAccount = createServerFn({ method: "POST" })
     }
 
     return res.body.verifyCustomerAccount;
+  });
+
+export const createCustomerAddress = createServerFn({ method: "POST" })
+  .inputValidator((data: CreateAddressInput) => data)
+  .handler(async ({ data }) => {
+    const res = await vendureFetch({
+      query: createCustomerAddressMutation,
+      variables: { input: data },
+      headers: await getAuthHeaders(),
+      cache: "no-store",
+    });
+
+    if (res.body.createCustomerAddress.__typename === "Address") {
+      return res.body.createCustomerAddress;
+    }
+
+    throw new Error("Failed to create address");
+  });
+
+export const updateCustomerAddress = createServerFn({ method: "POST" })
+  .inputValidator((data: UpdateAddressInput) => data)
+  .handler(async ({ data }) => {
+    const res = await vendureFetch({
+      query: updateCustomerAddressMutation,
+      variables: { input: data },
+      headers: await getAuthHeaders(),
+      cache: "no-store",
+    });
+
+    if (res.body.updateCustomerAddress.__typename === "Address") {
+      return res.body.updateCustomerAddress;
+    }
+
+    throw new Error("Failed to update address");
+  });
+
+export const deleteCustomerAddress = createServerFn({ method: "POST" })
+  .inputValidator((id: string) => id)
+  .handler(async ({ data: id }) => {
+    const res = await vendureFetch({
+      query: deleteCustomerAddressMutation,
+      variables: { id },
+      headers: await getAuthHeaders(),
+      cache: "no-store",
+    });
+
+    if (res.body.deleteCustomerAddress.__typename === "Success") {
+      return true;
+    }
+
+    throw new Error("Failed to delete address");
+  });
+
+export const requestPasswordReset = createServerFn({ method: "POST" })
+  .inputValidator((emailAddress: string) => emailAddress)
+  .handler(async ({ data: emailAddress }) => {
+    const res = await vendureFetch({
+      query: requestPasswordResetMutation,
+      variables: { emailAddress },
+      cache: "no-store",
+    });
+
+    if (res.body.requestPasswordReset.__typename === "Success") {
+      return true;
+    }
+
+    // Even if it fails, we usually return success to prevent email enumeration,
+    // but Vendure returns ErrorResult if something is wrong with config, etc.
+    // For UI we can just return true or throw.
+    if (res.body.requestPasswordReset.__typename === "ErrorResult") {
+      throw new Error(res.body.requestPasswordReset.message);
+    }
+
+    return true;
+  });
+
+export const resetPassword = createServerFn({ method: "POST" })
+  .inputValidator((data: { token: string; password: string }) => data)
+  .handler(async ({ data }) => {
+    const res = await vendureFetch({
+      query: resetPasswordMutation,
+      variables: { token: data.token, password: data.password },
+      cache: "no-store",
+    });
+
+    if (res.body.resetPassword.__typename === "CurrentUser") {
+      // Log them in if needed, but usually they need to login again or we get a token?
+      // resetPassword mutation in Vendure v2 returns CurrentUser on success.
+      // We might get a token header?
+      // Let's check headers.
+      if (res.headers.get("vendure-auth-token")) {
+        await updateAuthToken(res.headers);
+      }
+      return res.body.resetPassword;
+    }
+
+    if (res.body.resetPassword.__typename === "ErrorResult") {
+      throw new Error(res.body.resetPassword.message);
+    }
+
+    throw new Error("Failed to reset password");
   });

@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 const navigation = [
   { name: "Orders", href: "/account/orders" },
+  { name: "Addresses", href: "/account/addresses" },
   { name: "Settings", href: "/account/settings" },
 ];
 

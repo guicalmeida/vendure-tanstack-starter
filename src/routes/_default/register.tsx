@@ -1,4 +1,3 @@
-
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { RegisterForm } from "@/components/custom/account/register-form";
 import {

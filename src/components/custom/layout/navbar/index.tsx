@@ -11,12 +11,14 @@ import { clientEnv } from "@/env/client";
 import { collectionFragment } from "@/lib/vendure/queries/collection";
 import MobileMenu from "./mobile-menu";
 import Search, { SearchSkeleton } from "./search";
+import { CurrencySwitcher } from "./currency-switcher";
 
 interface NavbarProps {
   menu: ResultOf<typeof collectionFragment>[];
+  availableCountries: { id: string; code: string; name: string }[];
 }
 
-export function Navbar({ menu }: NavbarProps) {
+export function Navbar({ menu, availableCountries }: NavbarProps) {
   const { activeCustomer } = useAuth();
 
   return (
@@ -70,6 +72,7 @@ export function Navbar({ menu }: NavbarProps) {
 
         {/* Right section: User actions and cart */}
         <div className="flex justify-end gap-2 md:w-1/3">
+          <CurrencySwitcher availableCountries={availableCountries} />
           {activeCustomer ? (
             <UserDropdown customer={activeCustomer} />
           ) : (

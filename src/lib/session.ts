@@ -12,6 +12,8 @@ export type SessionData = {
   email?: string;
   firstName?: string;
   lastName?: string;
+  currencyCode?: string;
+  languageCode?: string;
   isAuthenticated: boolean;
 };
 
@@ -51,6 +53,8 @@ export const fetchUser = createServerFn({ method: "GET" }).handler(async () => {
     email: session.data.email,
     firstName: session.data.firstName,
     lastName: session.data.lastName,
+    currencyCode: session.data.currencyCode,
+    languageCode: session.data.languageCode,
   };
 });
 
@@ -93,60 +97,42 @@ export const validateAndFetchUser = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/**
- * Server function to fetch current session data
- * This follows the GitHub pattern for accessing session server-side
- * Filters out sensitive data like vendureToken for client safety
- */
-export const fetchSession = createServerFn({ method: "GET" }).handler(
-  async () => {
-    // We need to auth on the server so we have access to secure cookies
+export const setSessionLocale = createServerFn({ method: "POST" })
+  .inputValidator(
+    (data: { currencyCode: string; languageCode: string }) => data,
+  )
+  .handler(async ({ data }) => {
     const session = await useAppSession();
+    await session.update({
+      ...session.data,
+      currencyCode: data.currencyCode,
+      languageCode: data.languageCode,
+    });
+  });
 
-    // Return only client-safe data
+export const getSessionLocale = createServerFn({ method: "GET" }).handler(
+  async () => {
+    const session = await useAppSession();
     return {
-      customerId: session.data.customerId,
-      email: session.data.email,
-      firstName: session.data.firstName,
-      lastName: session.data.lastName,
-      isAuthenticated: session.data.isAuthenticated,
+      currencyCode: session.data.currencyCode,
+      languageCode: session.data.languageCode,
     };
   },
 );
 
-/**
- * Server function to update session data
- */
-export const updateSession = createServerFn({ method: "POST" })
-  .inputValidator((data: Partial<SessionData>) => data)
-  .handler(async ({ data }) => {
-    const session = await useAppSession();
-
-    await session.update(data);
-
-    return session.data;
-  });
-
-/**
- * Server function to clear session (sign out)
- */
 export const clearSession = createServerFn({ method: "POST" }).handler(
   async () => {
     const session = await useAppSession();
-
     await session.clear();
-
-    return { success: true };
   },
 );
 
-/**
- * Server function to check if user is authenticated
- */
-export const isAuthenticated = createServerFn({ method: "GET" }).handler(
-  async () => {
+export const updateSession = createServerFn({ method: "POST" })
+  .inputValidator((data: { data: Partial<SessionData> }) => data)
+  .handler(async ({ data }) => {
     const session = await useAppSession();
-
-    return session.data?.isAuthenticated || false;
-  },
-);
+    await session.update({
+      ...session.data,
+      ...data.data,
+    });
+  });
