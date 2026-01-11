@@ -16,13 +16,16 @@ import { Route as AccountRouteRouteImport } from './routes/_account/route'
 import { Route as DefaultIndexRouteImport } from './routes/_default/index'
 import { Route as DefaultVerifyRouteImport } from './routes/_default/verify'
 import { Route as DefaultSignInRouteImport } from './routes/_default/sign-in'
+import { Route as DefaultResetPasswordRouteImport } from './routes/_default/reset-password'
 import { Route as DefaultRegisterRouteImport } from './routes/_default/register'
+import { Route as DefaultForgotPasswordRouteImport } from './routes/_default/forgot-password'
 import { Route as DefaultSearchRouteRouteImport } from './routes/_default/_search/route'
 import { Route as CheckoutCheckoutRouteRouteImport } from './routes/_checkout/checkout/route'
 import { Route as AccountAccountIndexRouteImport } from './routes/_account/account/index'
 import { Route as DefaultProductProductIdRouteImport } from './routes/_default/product/$productId'
 import { Route as CheckoutCheckoutStepRouteImport } from './routes/_checkout/checkout/$step'
 import { Route as AccountAccountSettingsRouteImport } from './routes/_account/account/settings'
+import { Route as AccountAccountAddressesRouteImport } from './routes/_account/account/addresses'
 import { Route as DefaultSearchSearchIndexRouteImport } from './routes/_default/_search/search/index'
 import { Route as AccountAccountOrdersIndexRouteImport } from './routes/_account/account/orders/index'
 import { Route as DefaultSearchCollectionsCollectionRouteImport } from './routes/_default/_search/collections/$collection'
@@ -61,9 +64,19 @@ const DefaultSignInRoute = DefaultSignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => DefaultRouteRoute,
 } as any)
+const DefaultResetPasswordRoute = DefaultResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => DefaultRouteRoute,
+} as any)
 const DefaultRegisterRoute = DefaultRegisterRouteImport.update({
   id: '/register',
   path: '/register',
+  getParentRoute: () => DefaultRouteRoute,
+} as any)
+const DefaultForgotPasswordRoute = DefaultForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => DefaultRouteRoute,
 } as any)
 const DefaultSearchRouteRoute = DefaultSearchRouteRouteImport.update({
@@ -93,6 +106,11 @@ const CheckoutCheckoutStepRoute = CheckoutCheckoutStepRouteImport.update({
 const AccountAccountSettingsRoute = AccountAccountSettingsRouteImport.update({
   id: '/account/settings',
   path: '/account/settings',
+  getParentRoute: () => AccountRouteRoute,
+} as any)
+const AccountAccountAddressesRoute = AccountAccountAddressesRouteImport.update({
+  id: '/account/addresses',
+  path: '/account/addresses',
   getParentRoute: () => AccountRouteRoute,
 } as any)
 const DefaultSearchSearchIndexRoute =
@@ -129,10 +147,13 @@ const AccountAccountOrdersCodeRoute =
 export interface FileRoutesByFullPath {
   '/logout': typeof LogoutRoute
   '/checkout': typeof CheckoutCheckoutRouteRouteWithChildren
+  '/forgot-password': typeof DefaultForgotPasswordRoute
   '/register': typeof DefaultRegisterRoute
+  '/reset-password': typeof DefaultResetPasswordRoute
   '/sign-in': typeof DefaultSignInRoute
   '/verify': typeof DefaultVerifyRoute
   '/': typeof DefaultIndexRoute
+  '/account/addresses': typeof AccountAccountAddressesRoute
   '/account/settings': typeof AccountAccountSettingsRoute
   '/checkout/$step': typeof CheckoutCheckoutStepRoute
   '/product/$productId': typeof DefaultProductProductIdRoute
@@ -146,10 +167,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/logout': typeof LogoutRoute
   '/checkout': typeof CheckoutCheckoutRouteRouteWithChildren
+  '/forgot-password': typeof DefaultForgotPasswordRoute
   '/register': typeof DefaultRegisterRoute
+  '/reset-password': typeof DefaultResetPasswordRoute
   '/sign-in': typeof DefaultSignInRoute
   '/verify': typeof DefaultVerifyRoute
   '/': typeof DefaultIndexRoute
+  '/account/addresses': typeof AccountAccountAddressesRoute
   '/account/settings': typeof AccountAccountSettingsRoute
   '/checkout/$step': typeof CheckoutCheckoutStepRoute
   '/product/$productId': typeof DefaultProductProductIdRoute
@@ -168,10 +192,13 @@ export interface FileRoutesById {
   '/logout': typeof LogoutRoute
   '/_checkout/checkout': typeof CheckoutCheckoutRouteRouteWithChildren
   '/_default/_search': typeof DefaultSearchRouteRouteWithChildren
+  '/_default/forgot-password': typeof DefaultForgotPasswordRoute
   '/_default/register': typeof DefaultRegisterRoute
+  '/_default/reset-password': typeof DefaultResetPasswordRoute
   '/_default/sign-in': typeof DefaultSignInRoute
   '/_default/verify': typeof DefaultVerifyRoute
   '/_default/': typeof DefaultIndexRoute
+  '/_account/account/addresses': typeof AccountAccountAddressesRoute
   '/_account/account/settings': typeof AccountAccountSettingsRoute
   '/_checkout/checkout/$step': typeof CheckoutCheckoutStepRoute
   '/_default/product/$productId': typeof DefaultProductProductIdRoute
@@ -187,10 +214,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/logout'
     | '/checkout'
+    | '/forgot-password'
     | '/register'
+    | '/reset-password'
     | '/sign-in'
     | '/verify'
     | '/'
+    | '/account/addresses'
     | '/account/settings'
     | '/checkout/$step'
     | '/product/$productId'
@@ -204,10 +234,13 @@ export interface FileRouteTypes {
   to:
     | '/logout'
     | '/checkout'
+    | '/forgot-password'
     | '/register'
+    | '/reset-password'
     | '/sign-in'
     | '/verify'
     | '/'
+    | '/account/addresses'
     | '/account/settings'
     | '/checkout/$step'
     | '/product/$productId'
@@ -225,10 +258,13 @@ export interface FileRouteTypes {
     | '/logout'
     | '/_checkout/checkout'
     | '/_default/_search'
+    | '/_default/forgot-password'
     | '/_default/register'
+    | '/_default/reset-password'
     | '/_default/sign-in'
     | '/_default/verify'
     | '/_default/'
+    | '/_account/account/addresses'
     | '/_account/account/settings'
     | '/_checkout/checkout/$step'
     | '/_default/product/$productId'
@@ -298,11 +334,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DefaultSignInRouteImport
       parentRoute: typeof DefaultRouteRoute
     }
+    '/_default/reset-password': {
+      id: '/_default/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof DefaultResetPasswordRouteImport
+      parentRoute: typeof DefaultRouteRoute
+    }
     '/_default/register': {
       id: '/_default/register'
       path: '/register'
       fullPath: '/register'
       preLoaderRoute: typeof DefaultRegisterRouteImport
+      parentRoute: typeof DefaultRouteRoute
+    }
+    '/_default/forgot-password': {
+      id: '/_default/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof DefaultForgotPasswordRouteImport
       parentRoute: typeof DefaultRouteRoute
     }
     '/_default/_search': {
@@ -347,6 +397,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountAccountSettingsRouteImport
       parentRoute: typeof AccountRouteRoute
     }
+    '/_account/account/addresses': {
+      id: '/_account/account/addresses'
+      path: '/account/addresses'
+      fullPath: '/account/addresses'
+      preLoaderRoute: typeof AccountAccountAddressesRouteImport
+      parentRoute: typeof AccountRouteRoute
+    }
     '/_default/_search/search/': {
       id: '/_default/_search/search/'
       path: '/search'
@@ -386,6 +443,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AccountRouteRouteChildren {
+  AccountAccountAddressesRoute: typeof AccountAccountAddressesRoute
   AccountAccountSettingsRoute: typeof AccountAccountSettingsRoute
   AccountAccountIndexRoute: typeof AccountAccountIndexRoute
   AccountAccountOrdersCodeRoute: typeof AccountAccountOrdersCodeRoute
@@ -393,6 +451,7 @@ interface AccountRouteRouteChildren {
 }
 
 const AccountRouteRouteChildren: AccountRouteRouteChildren = {
+  AccountAccountAddressesRoute: AccountAccountAddressesRoute,
   AccountAccountSettingsRoute: AccountAccountSettingsRoute,
   AccountAccountIndexRoute: AccountAccountIndexRoute,
   AccountAccountOrdersCodeRoute: AccountAccountOrdersCodeRoute,
@@ -446,7 +505,9 @@ const DefaultSearchRouteRouteWithChildren =
 
 interface DefaultRouteRouteChildren {
   DefaultSearchRouteRoute: typeof DefaultSearchRouteRouteWithChildren
+  DefaultForgotPasswordRoute: typeof DefaultForgotPasswordRoute
   DefaultRegisterRoute: typeof DefaultRegisterRoute
+  DefaultResetPasswordRoute: typeof DefaultResetPasswordRoute
   DefaultSignInRoute: typeof DefaultSignInRoute
   DefaultVerifyRoute: typeof DefaultVerifyRoute
   DefaultIndexRoute: typeof DefaultIndexRoute
@@ -455,7 +516,9 @@ interface DefaultRouteRouteChildren {
 
 const DefaultRouteRouteChildren: DefaultRouteRouteChildren = {
   DefaultSearchRouteRoute: DefaultSearchRouteRouteWithChildren,
+  DefaultForgotPasswordRoute: DefaultForgotPasswordRoute,
   DefaultRegisterRoute: DefaultRegisterRoute,
+  DefaultResetPasswordRoute: DefaultResetPasswordRoute,
   DefaultSignInRoute: DefaultSignInRoute,
   DefaultVerifyRoute: DefaultVerifyRoute,
   DefaultIndexRoute: DefaultIndexRoute,

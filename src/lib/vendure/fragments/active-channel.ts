@@ -7,6 +7,8 @@ const activeChannelFragment = graphql(`
         token
         defaultLanguageCode
         defaultCurrencyCode
+        availableLanguageCodes
+        availableCurrencyCodes
         pricesIncludeTax
         defaultShippingZone {
             id

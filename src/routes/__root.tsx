@@ -1,6 +1,5 @@
-
 import { TanStackDevtools } from "@tanstack/react-devtools";
-import { FormDevtools } from "@tanstack/react-form-devtools";
+import { FormDevtoolsPanel } from "@tanstack/react-form-devtools";
 import {
   createRootRoute,
   HeadContent,
@@ -14,7 +13,7 @@ import ErrorComponent from "@/components/custom/errors/error";
 import { Toaster } from "@/components/ui/sonner";
 import { clientEnv } from "@/env/client";
 import { getBaseUrl } from "@/lib/metadata";
-import { fetchUser } from "@/lib/session";
+import { fetchUser, getSessionLocale } from "@/lib/session";
 import { ensureStartsWith } from "@/lib/utils";
 import { getActiveChannel, getActiveOrder } from "@/lib/vendure";
 import appCss from "../styles.css?url";
@@ -165,7 +164,8 @@ export const Route = createRootRoute({
   errorComponent: ErrorComponent,
   beforeLoad: async () => {
     const user = await fetchUser();
-    return { user };
+    const locale = await getSessionLocale();
+    return { user, locale };
   },
   loader: async () => {
     const [activeOrder, activeChannel] = await Promise.all([
@@ -256,7 +256,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             },
             {
               name: "TanStack Form",
-              render: <FormDevtools />,
+              render: <FormDevtoolsPanel />,
             },
           ]}
         />

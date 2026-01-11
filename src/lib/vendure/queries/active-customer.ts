@@ -6,6 +6,24 @@ export const activeCustomerFragment = graphql(`
     firstName
     lastName
     emailAddress
+    addresses {
+      id
+      fullName
+      company
+      streetLine1
+      streetLine2
+      city
+      province
+      postalCode
+      country {
+        id
+        code
+        name
+      }
+      phoneNumber
+      defaultShippingAddress
+      defaultBillingAddress
+    }
   }
 `);
 
